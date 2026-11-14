@@ -212,7 +212,7 @@ class TrumaServiceTest(Base):
         self.assertTrue(self.sw.write(OUT % (2, 'Dimming'), 3))
         self.assertTrue(self.sw.write(OUT % (3, 'Dimming'), 1))
         self.assertTrue(self.sw.write(OUT % (4, 'Dimming'), 1))
-        self.assertEqual(self.sent, ['SET sp=22', 'SET mode=off', 'SET mode=eco', 'SET mode=boost',
+        self.assertEqual(self.sent, ['SET sp=22', 'SET mode=off', 'SET mode=eco', 'SET mode=high',
                                      'SET mode=off', 'SET ww=200', 'SET mix=mix', 'SET el=1800'])
 
     def test_invalid_writes_rejected(self):

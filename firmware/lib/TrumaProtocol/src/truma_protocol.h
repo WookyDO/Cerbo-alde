@@ -35,7 +35,7 @@ constexpr uint8_t STATUS_LEN = 0x14, STATUS_ID = 0x33;    // vom CP Plus
 constexpr uint8_t COMMAND_LEN = 0x0C, COMMAND_ID = 0x32;  // zum CP Plus
 constexpr uint8_t COUNTER_ID = 0x0D;                      // setzt nur den Zähler
 
-enum HeatingMode : uint8_t { MODE_OFF = 0, MODE_ECO = 1, MODE_BOOST = 10 };
+enum HeatingMode : uint8_t { MODE_OFF = 0, MODE_ECO = 1, MODE_HIGH = 10, MODE_BOOST = 11 };  // Werte am Panel mitgeschnitten
 enum EnergyMix : uint8_t { MIX_NONE = 0, MIX_GAS = 1, MIX_ELECTRIC = 2, MIX_BOTH = 3 };
 
 constexpr float ROOM_MIN = 5.0f, ROOM_MAX = 30.0f;
@@ -93,7 +93,7 @@ void normalize(const State &current, float lastRoomTarget, Command &cmd);
 bool commandSatisfied(const State &current, const Command &cmd);
 
 // ── Zeilenprotokoll ──────────────────────────────────────────────────────────
-// SET-Argumente: sp=0|5..30 mode=off|eco|boost ww=0|40|60|200 mix=gas|el|mix el=0|900|1800
+// SET-Argumente: sp=0|5..30 mode=off|eco|high|boost ww=0|40|60|200 mix=gas|el|mix el=0|900|1800
 bool parseSetArgs(const char *args, Command &out, char *err, size_t errLen);
 size_t formatState(const State *s, char *out, size_t outLen);
 size_t formatJson(const State *s, char *out, size_t outLen);

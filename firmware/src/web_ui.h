@@ -58,7 +58,7 @@ button:disabled{opacity:.4;cursor:default}
   <div class="sp"><button data-d="-1">−</button><span class="spv">–</span><button data-d="1">+</button></div></div>
  <div class="row"><span>Heizstufe</span><div class="seg">
   <button data-k="mode" data-v="off">Aus</button><button data-k="mode" data-v="eco">Eco</button>
-  <button data-k="mode" data-v="boost">Boost</button></div></div>
+  <button data-k="mode" data-v="high">High</button><button data-k="mode" data-v="boost">Boost</button></div></div>
  <div class="row"><span>Warmwasser</span><div class="seg">
   <button data-k="ww" data-v="0">Aus</button><button data-k="ww" data-v="40">Eco</button>
   <button data-k="ww" data-v="60">Heiß</button><button data-k="ww" data-v="200">Boost</button></div></div>

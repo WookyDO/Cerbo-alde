@@ -67,7 +67,7 @@ void test_decode_reference_status() {
 void test_status_roundtrip() {
   State s;
   s.roomTarget = 21;
-  s.heatingMode = MODE_BOOST;
+  s.heatingMode = MODE_HIGH;
   s.waterTarget = 60;
   s.energyMix = MIX_BOTH;
   s.elPower = 1800;
@@ -80,7 +80,7 @@ void test_status_roundtrip() {
   State d;
   TEST_ASSERT_TRUE(decodeStatus(buf, sizeof buf, d));
   TEST_ASSERT_EQUAL_FLOAT(21.0f, d.roomTarget);
-  TEST_ASSERT_EQUAL_UINT8(MODE_BOOST, d.heatingMode);
+  TEST_ASSERT_EQUAL_UINT8(MODE_HIGH, d.heatingMode);
   TEST_ASSERT_EQUAL_UINT8(60, d.waterTarget);
   TEST_ASSERT_EQUAL_UINT8(MIX_BOTH, d.energyMix);
   TEST_ASSERT_EQUAL_UINT16(1800, d.elPower);
@@ -156,9 +156,9 @@ void test_normalize_rules() {
 void test_parse_set() {
   Command c;
   char err[48];
-  TEST_ASSERT_TRUE(parseSetArgs("sp=21 mode=boost ww=60 mix=mix el=1800", c, err, sizeof err));
+  TEST_ASSERT_TRUE(parseSetArgs("sp=21 mode=high ww=60 mix=mix el=1800", c, err, sizeof err));
   TEST_ASSERT_EQUAL_FLOAT(21.0f, c.roomTarget);
-  TEST_ASSERT_EQUAL_UINT8(MODE_BOOST, c.heatingMode);
+  TEST_ASSERT_EQUAL_UINT8(MODE_HIGH, c.heatingMode);
   TEST_ASSERT_EQUAL_UINT8(60, c.waterTarget);
   TEST_ASSERT_EQUAL_UINT8(MIX_BOTH, c.energyMix);
   TEST_ASSERT_EQUAL_UINT16(1800, c.elPower);
@@ -166,7 +166,9 @@ void test_parse_set() {
   TEST_ASSERT_FALSE(parseSetArgs("sp=3", c, err, sizeof err));
   TEST_ASSERT_FALSE(parseSetArgs("ww=50", c, err, sizeof err));
   TEST_ASSERT_FALSE(parseSetArgs("el=1000", c, err, sizeof err));
-  TEST_ASSERT_FALSE(parseSetArgs("mode=high", c, err, sizeof err));
+  TEST_ASSERT_TRUE(parseSetArgs("mode=boost", c, err, sizeof err));
+  TEST_ASSERT_EQUAL_UINT8(MODE_BOOST, c.heatingMode);
+  TEST_ASSERT_FALSE(parseSetArgs("mode=turbo", c, err, sizeof err));
   TEST_ASSERT_FALSE(parseSetArgs("gas=1", c, err, sizeof err));
 }
 

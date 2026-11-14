@@ -1,7 +1,7 @@
 """Truma Combi mit CP Plus (die Bridge ist dort iNet Box).
 
   /SwitchableOutput/0  Raumtemperatur (Typ 3), Dimming = Soll
-  /SwitchableOutput/1  Heizstufe Aus/Eco/Boost (Dropdown) – der Temperaturregler
+  /SwitchableOutput/1  Heizstufe Aus/Eco/High/Boost (Dropdown) – der Temperaturregler
                        der GUI v2 hat keinen Ausschalter, daher hier "Aus"
   /SwitchableOutput/2  Warmwasser Aus/Eco/Heiß/Boost (Dropdown)
   /SwitchableOutput/3  Energie Gas/Mix/Elektro (Dropdown)
@@ -19,8 +19,8 @@ from .common import (STATUS_OFF, STATUS_ON, TEMP_ROOM, TEMP_WATER_HEATER, TYPE_D
                      TYPE_SETPOINT, Output, Temperature, split_state, temp)
 
 ROOM_MIN, ROOM_MAX = 5, 30
-MODES = ['off', 'eco', 'boost']
-MODE_LABELS = ['Aus', 'Eco', 'Boost']
+MODES = ['off', 'eco', 'high', 'boost']
+MODE_LABELS = ['Aus', 'Eco', 'High', 'Boost']
 WATER_VALUES = [0, 40, 60, 200]
 WATER_LABELS = ['Aus', 'Eco', 'Heiß', 'Boost']
 MIXES = ['gas', 'mix', 'el']
@@ -37,7 +37,7 @@ OUT = '/SwitchableOutput/%d/%s'
 class TrumaState:
     room: Optional[float]
     setpoint: float      # 0 = Heizung aus
-    mode: str            # off, eco, boost
+    mode: str            # off, eco, high, boost
     water: Optional[float]
     water_target: int    # 0, 40, 60, 200
     mix: str             # gas, mix, el
@@ -112,7 +112,7 @@ class Model:
         # Ist etwas aus, zeigt die GUI die zuletzt gewählte Einstellung.
         if s.setpoint >= ROOM_MIN:
             self.last_setpoint = s.setpoint
-        if s.mode in ('eco', 'boost'):
+        if s.mode in ('eco', 'high', 'boost'):
             self.last_mode = s.mode
         if s.electric in EL_VALUES:
             self.last_electric = s.electric

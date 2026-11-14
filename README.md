@@ -32,7 +32,7 @@ automatisch.
 
 | D-Bus-Dienst | Inhalt |
 |---|---|
-| `com.victronenergy.switch.truma_combi` | Raumtemperatur (Temperaturregler mit an/aus), Heizstufe Aus/Eco/Boost, Warmwasser Aus/Eco/Heiß/Boost, Energie Gas/Mix/Elektro, Elektro 900/1800 W; Statuswerte unter `/Truma/*` (Betriebsstatus, Fehlercode) |
+| `com.victronenergy.switch.truma_combi` | Raumtemperatur (Temperaturregler mit an/aus), Heizstufe Aus/Eco/High/Boost, Warmwasser Aus/Eco/Heiß/Boost, Energie Gas/Mix/Elektro, Elektro 900/1800 W; Statuswerte unter `/Truma/*` (Betriebsstatus, Fehlercode) |
 | `com.victronenergy.temperature.truma_innen` | Innentemperatur |
 | `com.victronenergy.temperature.truma_wasser` | Wassertemperatur |
 
@@ -149,7 +149,7 @@ Zeilen mit `#` sind Logausgaben.
 | Heizung | `SET` | `STATE` |
 |---|---|---|
 | Alde | `sp` 5–30 °C (0,5er Schritte), `gas` 0/1, `el` 0–3 kW, `ww` 0=aus 1=an 2=Boost | `STATE link=1 z1=21.0 z2=- out=8.0 sp=20.0 gas=1 valve=1 el=2 ww=1 on=1 busy=0 err=0 ac=1 pump=1 raw=DE9E29` |
-| Truma | `sp` 0 oder 5–30 °C, `mode` off/eco/boost, `ww` 0/40/60/200 (aus/Eco/heiß/Boost), `mix` gas/mix/el, `el` 0/900/1800 W | `STATE link=1 room=19.5 sp=21.0 mode=eco water=48.0 ww=60 mix=gas el=0 status=5 err=0` |
+| Truma | `sp` 0 oder 5–30 °C, `mode` off/eco/high/boost, `ww` 0/40/60/200 (aus/Eco/heiß/Boost), `mix` gas/mix/el, `el` 0/900/1800 W | `STATE link=1 room=19.5 sp=21.0 mode=eco water=48.0 ww=60 mix=gas el=0 status=5 err=0` |
 
 Typspezifische Befehle: `DIAG` (Alde: Anmelde-Frame erneut senden), `LINLOG 1`/`LINLOG 0`
 (Truma: alle Frames am Bus als Logzeilen ausgeben).

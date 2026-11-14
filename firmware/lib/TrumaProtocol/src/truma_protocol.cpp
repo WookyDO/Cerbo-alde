@@ -221,7 +221,7 @@ bool commandSatisfied(const State &cur, const Command &cmd) {
 // ── Zeilenprotokoll ─────────────────────────────────────────────────────────
 
 static const char *modeName(uint8_t m) {
-  return m == MODE_ECO ? "eco" : m == MODE_BOOST ? "boost" : m == MODE_OFF ? "off" : "?";
+  return m == MODE_ECO ? "eco" : m == MODE_HIGH ? "high" : m == MODE_BOOST ? "boost" : m == MODE_OFF ? "off" : "?";
 }
 
 static const char *mixName(uint8_t m) {
@@ -258,8 +258,9 @@ bool parseSetArgs(const char *args, Command &out, char *err, size_t errLen) {
       cmd.hasMode = true;
       if (!strcmp(val, "off")) cmd.heatingMode = MODE_OFF;
       else if (!strcmp(val, "eco")) cmd.heatingMode = MODE_ECO;
+      else if (!strcmp(val, "high")) cmd.heatingMode = MODE_HIGH;
       else if (!strcmp(val, "boost")) cmd.heatingMode = MODE_BOOST;
-      else { snprintf(err, errLen, "mode off|eco|boost"); return false; }
+      else { snprintf(err, errLen, "mode off|eco|high|boost"); return false; }
     } else if (!strcmp(key, "ww")) {
       long v = strtol(val, &end, 10);
       if (end == val || *end || (v != 0 && v != 40 && v != 60 && v != 200)) {
@@ -512,7 +513,7 @@ void CpPlusSim::step(float seconds) {
   else if (p.roomCurrent <= p.roomTarget - 0.5f)
     heating_ = true;
   if (heating_) {
-    p.roomCurrent += (p.heatingMode == MODE_BOOST ? 0.1f : 0.05f) * seconds;
+    p.roomCurrent += (p.heatingMode == MODE_BOOST ? 0.15f : p.heatingMode == MODE_HIGH ? 0.1f : 0.05f) * seconds;
     if (p.roomCurrent > p.roomTarget) p.roomCurrent = p.roomTarget;
   } else {
     p.roomCurrent -= (p.roomCurrent - 8.0f) * 0.002f * seconds;

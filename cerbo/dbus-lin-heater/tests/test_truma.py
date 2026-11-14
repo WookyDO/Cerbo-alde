@@ -47,17 +47,18 @@ class WriteTest(unittest.TestCase):
 
     def test_heating_on_uses_last_mode(self):
         self.m.switch_values(t.parse_state(STATE_ARGS.replace('sp=0.0 mode=off',
-                                                              'sp=21.0 mode=boost')))
+                                                              'sp=21.0 mode=high')))
         self.assertEqual(self.write(t.OUT_ROOM, 'State', 0), 'SET mode=off')
-        self.assertEqual(self.write(t.OUT_ROOM, 'State', 1), 'SET mode=boost')
+        self.assertEqual(self.write(t.OUT_ROOM, 'State', 1), 'SET mode=high')
 
     def test_dropdowns(self):
         self.assertEqual(self.write(t.OUT_WATER, 'Dimming', 1), 'SET ww=40')
         self.assertEqual(self.write(t.OUT_MIX, 'Dimming', 2), 'SET mix=el')
         self.assertEqual(self.write(t.OUT_ELECTRIC, 'Dimming', 0), 'SET el=900')
         self.assertEqual(self.write(t.OUT_MODE, 'Dimming', 0), 'SET mode=off')
+        self.assertEqual(self.write(t.OUT_MODE, 'Dimming', 3), 'SET mode=boost')
         with self.assertRaises(ValueError):
-            self.write(t.OUT_MODE, 'Dimming', 3)
+            self.write(t.OUT_MODE, 'Dimming', 4)
         self.assertIsNone(self.write(t.OUT_WATER, 'State', 1))
 
 
