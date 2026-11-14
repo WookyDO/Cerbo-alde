@@ -111,9 +111,15 @@ function render(j){
  $('flags').innerHTML=flags().map(([n,v])=>`<span class="flag${v?' on':''}">${n}</span>`).join('')+
   (st.err?`<span class="flag err">Fehler${type==='truma'?' '+st.err:''}</span>`:'');
 }
+// Nie zwei Abfragen gleichzeitig (der Webserver der Bridge arbeitet sie nacheinander ab),
+// jede mit Zeitgrenze; "nicht erreichbar" erst nach zwei Fehlschlägen in Folge.
+let polling=false,fails=0;
 async function poll(){
- try{render(await (await fetch('/api/state')).json())}
- catch(e){const c=$('conn');c.textContent='Bridge nicht erreichbar';c.className='badge bad'}
+ if(polling)return;
+ polling=true;
+ try{render(await (await fetch('/api/state',{signal:AbortSignal.timeout(4000)})).json());fails=0}
+ catch(e){if(++fails>=2){const c=$('conn');c.textContent='Bridge nicht erreichbar';c.className='badge bad'}}
+ finally{polling=false}
 }
 async function send(p){
  $('msg').textContent='';
