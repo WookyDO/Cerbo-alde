@@ -264,6 +264,40 @@ void test_upload_frames_layout() {
   TEST_ASSERT_FALSE(box.nextResponse(r));
 }
 
+// Abfrage des Befehls, wie sie das echte CP Plus sendet (Mitschnitt am Bus).
+void test_upload_request_from_real_cp_plus() {
+  InetBox box;
+  CpPlusSim cp;
+  cp.cycle(box, 1);
+  const uint8_t ff[8] = {0x03, 0x10, 0x0B, 0xBA, 0x00, 0x1F, 0x00, 0x1E};
+  const uint8_t cf[8] = {0x03, 0x21, 0x00, 0x00, 0x22, 0xFF, 0xFF, 0xFF};
+  uint8_t r[8];
+
+  // Ohne Befehl keine Antwort.
+  box.onMasterRequest(ff);
+  box.onMasterRequest(cf);
+  TEST_ASSERT_FALSE(box.nextResponse(r));
+
+  Command c;
+  c.hasMode = true;
+  c.heatingMode = MODE_ECO;
+  box.queue(c);
+  uint8_t update[8];
+  box.updateResponse(update);
+  TEST_ASSERT_EQUAL_HEX8(0xFF, update[0]);
+  box.onMasterRequest(ff);
+  box.onMasterRequest(cf);
+  TEST_ASSERT_TRUE(box.nextResponse(r));
+  TEST_ASSERT_EQUAL_HEX8(0x10, r[1]);
+  TEST_ASSERT_EQUAL_HEX8(0xFA, r[3]);
+  for (int i = 0; i < 6; i++) {
+    TEST_ASSERT_TRUE(box.nextResponse(r));
+    TEST_ASSERT_EQUAL_HEX8(0x21 + i, r[1]);
+  }
+  TEST_ASSERT_FALSE(box.commandPending());
+  TEST_ASSERT_EQUAL_UINT32(1, box.uploadCount());
+}
+
 int main(int, char **) {
   UNITY_BEGIN();
   RUN_TEST(test_pid);
@@ -278,5 +312,6 @@ int main(int, char **) {
   RUN_TEST(test_inetbox_answers);
   RUN_TEST(test_full_exchange_with_simulated_cp_plus);
   RUN_TEST(test_upload_frames_layout);
+  RUN_TEST(test_upload_request_from_real_cp_plus);
   return UNITY_END();
 }

@@ -361,7 +361,11 @@ void InetBox::onMasterRequest(const uint8_t d[8]) {
     const size_t total = ((d[1] & 0x0F) << 8) | d[2];
     respCount_ = 0;
     rxActive_ = false;
-    if (d[3] != SID_DOWNLOAD || d[4] != 0x00 || d[5] != 0x1F || total < 5) return;
+    // Statuspuffer vom CP Plus oder seine Abfrage des Befehls. Das echte CP Plus
+    // fragt den Befehl zweiteilig ab: BA 00 1F 00 1E 00 00 22 FF FF FF.
+    if ((d[3] != SID_DOWNLOAD && d[3] != SID_UPLOAD) || d[4] != 0x00 || d[5] != 0x1F || total < 5)
+      return;
+    rxSid_ = d[3];
     rxExpected_ = total - 3;  // ohne SID und "00 1F"
     if (rxExpected_ > sizeof rx_) return;
     rx_[0] = d[6];
@@ -372,7 +376,11 @@ void InetBox::onMasterRequest(const uint8_t d[8]) {
     for (int i = 2; i < 8 && rxLen_ < rxExpected_; i++) rx_[rxLen_++] = d[i];
     if (rxLen_ >= rxExpected_) {
       rxActive_ = false;
-      handleBuffer();
+      if (rxSid_ == SID_UPLOAD) {
+        if (pending_.any() && statusCount_ > 0) queueUpload();
+      } else {
+        handleBuffer();
+      }
     }
   }
 }
@@ -456,8 +464,11 @@ void CpPlusSim::cycle(InetBox &box, float seconds) {
 }
 
 bool CpPlusSim::fetchCommand(InetBox &box) {
-  const uint8_t req[8] = {NAD, 0x03, SID_UPLOAD, 0x00, 0x1F, 0xFF, 0xFF, 0xFF};
-  box.onMasterRequest(req);
+  // Abfrage wie beim echten CP Plus: First Frame + Consecutive Frame.
+  const uint8_t req1[8] = {NAD, 0x10, 0x0B, SID_UPLOAD, 0x00, 0x1F, 0x00, 0x1E};
+  const uint8_t req2[8] = {NAD, 0x21, 0x00, 0x00, 0x22, 0xFF, 0xFF, 0xFF};
+  box.onMasterRequest(req1);
+  box.onMasterRequest(req2);
   uint8_t r[8], buf[BUFFER_LEN];
   if (!box.nextResponse(r) || (r[1] >> 4) != 1 || r[3] != 0xFA) return false;
   size_t len = 0;

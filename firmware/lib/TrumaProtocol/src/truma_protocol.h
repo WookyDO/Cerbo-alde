@@ -135,6 +135,7 @@ class InetBox {
 
   uint8_t rx_[64];
   size_t rxLen_ = 0, rxExpected_ = 0;
+  uint8_t rxSid_ = 0;
   bool rxActive_ = false;
 };
 
